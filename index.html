@@ -1120,6 +1120,136 @@
         opacity: 0;
       }
 
+      /* ── Desktop iPhone Frame ── */
+      .iphone-frame,
+      .iphone-screen {
+        display: contents;
+      }
+      .iphone-notch,
+      .iphone-home {
+        display: none;
+      }
+      @media (min-width: 601px) {
+        body {
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 20px;
+          background:
+            radial-gradient(
+              circle at 50% 30%,
+              rgba(232, 196, 142, 0.09),
+              transparent 58%
+            ),
+            radial-gradient(
+              circle at 20% 80%,
+              rgba(216, 154, 132, 0.07),
+              transparent 55%
+            ),
+            #050506;
+          overflow: hidden;
+        }
+        .iphone-frame {
+          display: block;
+          position: relative;
+          width: 390px;
+          height: min(832px, 92vh);
+          padding: 12px;
+          border-radius: 52px;
+          background: linear-gradient(145deg, #2d2a30, #141316 55%, #232026);
+          box-shadow:
+            0 40px 100px rgba(0, 0, 0, 0.9),
+            0 0 0 1px rgba(255, 255, 255, 0.14),
+            inset 0 0 0 3px #09090b;
+        }
+        /* Side hardware buttons */
+        .iphone-frame::before {
+          content: "";
+          position: absolute;
+          left: -3px;
+          top: 138px;
+          width: 3px;
+          height: 48px;
+          border-radius: 3px 0 0 3px;
+          background: #2b292f;
+          box-shadow: 0 62px 0 #2b292f;
+        }
+        .iphone-frame::after {
+          content: "";
+          position: absolute;
+          right: -3px;
+          top: 175px;
+          width: 3px;
+          height: 76px;
+          border-radius: 0 3px 3px 0;
+          background: #2b292f;
+        }
+        .iphone-notch {
+          display: block;
+          position: absolute;
+          top: 22px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 112px;
+          height: 30px;
+          border-radius: 20px;
+          background: #000;
+          z-index: 70;
+          box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+          pointer-events: none;
+        }
+        .iphone-notch::after {
+          content: "";
+          position: absolute;
+          right: 12px;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          background: radial-gradient(circle at 35% 35%, #23304d, #090c14 70%);
+        }
+        .iphone-screen {
+          display: block;
+          position: relative;
+          width: 100%;
+          height: 100%;
+          border-radius: 40px;
+          overflow-y: auto;
+          overflow-x: hidden;
+          background: var(--bg);
+          transform: translateZ(0);
+          scrollbar-width: none;
+        }
+        .iphone-screen::-webkit-scrollbar {
+          display: none;
+        }
+        body.locked .iphone-screen {
+          overflow: hidden;
+        }
+        .iphone-home {
+          display: block;
+          position: absolute;
+          bottom: 20px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 124px;
+          height: 4px;
+          border-radius: 4px;
+          background: rgba(246, 241, 232, 0.28);
+          z-index: 70;
+          pointer-events: none;
+        }
+        .hero {
+          height: 100%;
+        }
+        .chip,
+        .music-btn {
+          top: 48px;
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         * {
           animation: none !important;
@@ -1173,7 +1303,10 @@
     </script>
     <!-- ═══════════════════════════ -->
 
-    <canvas id="sparks" aria-hidden="true"></canvas>
+    <div class="iphone-frame">
+      <div class="iphone-notch" aria-hidden="true"></div>
+      <div class="iphone-screen" id="phoneScreen">
+        <canvas id="sparks" aria-hidden="true"></canvas>
 
     <!-- شاشة الدخول بالتاريخ المميز -->
     <div class="gate" id="gate" role="dialog" aria-modal="true" aria-label="تاريخنا المميز">
@@ -1307,6 +1440,9 @@
       <img id="lbImg" src="" alt="" />
       <div class="lightbox-cap" id="lbCap"></div>
     </div>
+      </div>
+      <div class="iphone-home" aria-hidden="true"></div>
+    </div>
 
     <script>
       (function () {
@@ -1417,7 +1553,10 @@
           gate.classList.add("unlocked");
           startMusic();
           if (withBurst && typeof addBurst === "function") {
-            addBurst(window.innerWidth / 2, window.innerHeight / 2);
+            addBurst(
+              (phoneScreen && window.innerWidth >= 601 ? phoneScreen.clientWidth : window.innerWidth) / 2,
+              (phoneScreen && window.innerWidth >= 601 ? phoneScreen.clientHeight : window.innerHeight) / 2,
+            );
           }
           setTimeout(function () {
             gate.remove();
@@ -1436,7 +1575,10 @@
           setTimeout(function () {
             envStage.classList.add("open");
             if (typeof addBurst === "function") {
-              addBurst(window.innerWidth / 2, window.innerHeight / 2);
+              addBurst(
+                (phoneScreen && window.innerWidth >= 601 ? phoneScreen.clientWidth : window.innerWidth) / 2,
+                (phoneScreen && window.innerWidth >= 601 ? phoneScreen.clientHeight : window.innerHeight) / 2,
+              );
             }
           }, 550);
           setTimeout(function () {
@@ -1512,6 +1654,7 @@
         });
 
         /* Scroll-triggered reveals */
+        var phoneScreen = document.getElementById("phoneScreen");
         var reveals = document.querySelectorAll(".reveal");
         if (!isStill && "IntersectionObserver" in window) {
           var io = new IntersectionObserver(
@@ -1523,7 +1666,10 @@
                 }
               });
             },
-            { threshold: 0.18 },
+            {
+              root: window.innerWidth >= 601 ? phoneScreen : null,
+              threshold: 0.18,
+            },
           );
           reveals.forEach(function (el) {
             io.observe(el);
@@ -1563,8 +1709,9 @@
           particles = [],
           bursts = [];
         function resize() {
-          W = window.innerWidth;
-          H = window.innerHeight;
+          var isDesktop = window.innerWidth >= 601 && phoneScreen;
+          W = isDesktop ? phoneScreen.clientWidth : window.innerWidth;
+          H = isDesktop ? phoneScreen.clientHeight : window.innerHeight;
           canvas.width = W * dpr;
           canvas.height = H * dpr;
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1598,7 +1745,7 @@
           ring.style.top = y + "px";
           ring.style.width = "84px";
           ring.style.height = "84px";
-          document.body.appendChild(ring);
+          (window.innerWidth >= 601 && phoneScreen ? phoneScreen : document.body).appendChild(ring);
           setTimeout(function () {
             ring.remove();
           }, 950);
@@ -1619,7 +1766,19 @@
           }
         }
         document.addEventListener("pointerdown", function (e) {
-          addBurst(e.clientX, e.clientY);
+          if (window.innerWidth >= 601 && phoneScreen) {
+            var r = phoneScreen.getBoundingClientRect();
+            if (
+              e.clientX >= r.left &&
+              e.clientX <= r.right &&
+              e.clientY >= r.top &&
+              e.clientY <= r.bottom
+            ) {
+              addBurst(e.clientX - r.left, e.clientY - r.top);
+            }
+          } else {
+            addBurst(e.clientX, e.clientY);
+          }
         });
 
         function tick() {
